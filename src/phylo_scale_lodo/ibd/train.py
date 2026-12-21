@@ -15,7 +15,7 @@ sys.path.append(str(THIS_DIR))
 
 from dataset import GraphMultiScaleIBDDataset, load_graph_multiscale_assets
 from metrics import binary_metrics
-from model import GraphMultiScaleDeepPhylo, normalize_scale_names
+from model import GraphMultiScalePhyloScale, normalize_scale_names
 
 
 def set_seed(seed):
@@ -121,7 +121,7 @@ def run_epoch(
 
 # 定义命令行参数。
 def parse_args():
-    parser = argparse.ArgumentParser(description="Train TAMPG on PhyloSpec IBD.")
+    parser = argparse.ArgumentParser(description="Train Phylo-Scale on PhyloSpec IBD.")
     parser.add_argument(
         "--data_dir",
         default=str(THIS_DIR.parent / "prepared_data"),
@@ -971,7 +971,7 @@ def train_one_fold(args, fold, output_dir):
     print(f"  scale_names={list(cluster_tensors.keys())}")
     for scale_name, cluster_ids in cluster_tensors.items():
         print(f"  {scale_name}: num_clusters={int(cluster_ids.max().item()) + 1}")
-    model = GraphMultiScaleDeepPhylo(
+    model = GraphMultiScalePhyloScale(
         num_otu=len(otu_node_indices),
         initial_node_embedding=initial_node_embedding,
         edge_index=edge_index,

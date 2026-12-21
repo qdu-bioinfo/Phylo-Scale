@@ -18,6 +18,17 @@ BINARY = {
     "t2d_wgs": (SCALES[:-1], 5, 1.0, 0.5),
     "crc_wgs": (SCALES[:-1], 15, 0.25, 0.25),
 }
+SIMULATION = {
+    "gastritis_16s_simulation_low": "low",
+    "gastritis_16s_simulation_high": "high",
+}
+SIMULATION_GRAPH_FILES = (
+    "otu_names.txt",
+    "tree_graph_nodes.csv",
+    "otu_graph_edges.npz",
+    "hac_multiscale_clusters.npz",
+    "deepwalk_initial_graph_node_embedding.npy",
+)
 LODO = {"ibd_14cohort_lodo": ("ibd", "ibd_14cohort"), "crc_16s_lodo": ("crc", "crc_16s")}
 
 
@@ -90,6 +101,70 @@ def binary(dataset, data, run, device, smoke):
     ])
 
 
+def simulation(condition, data, run, device, smoke):
+    import shutil
+
+    import numpy as np
+
+    from .phylo_scale.train import main as train
+
+    folder = data / condition
+    graph = data / "graph"
+    labels = pd.read_csv(
+        folder / "labels.csv", dtype={"Sample_ID": str}, keep_default_na=False
+    ).set_index("Sample_ID", verify_integrity=True)["label"].astype(int)
+    abundance = pd.read_csv(
+        folder / "abundance.csv", dtype={"Sample_ID": str},
+        keep_default_na=False, float_precision="round_trip",
+    ).set_index("Sample_ID", verify_integrity=True)
+    # Group is the artificial class label, not a microbial abundance feature.
+    group = abundance.pop("Group").astype(int)
+    if len(labels) != 783 or set(labels.unique()) != {0, 1}:
+        raise ValueError("Unexpected simulation sample count or labels")
+    if set(abundance.index) != set(labels.index) or not group.reindex(labels.index).equals(labels):
+        raise ValueError("Simulation abundance and label files disagree")
+
+    otu_order = (graph / "otu_names.txt").read_text(encoding="utf-8-sig").splitlines()
+    if len(otu_order) != 1733 or len(set(otu_order)) != len(otu_order) or set(abundance.columns) != set(otu_order):
+        raise ValueError("Simulation abundance features disagree with the archived graph")
+    matrix = abundance.loc[labels.index, otu_order].to_numpy(dtype=np.float32)
+    if matrix.shape != (783, 1733) or not np.isfinite(matrix).all() or (matrix < 0).any():
+        raise ValueError("Invalid simulation abundance matrix")
+
+    splits = data / "cv5_split_long.csv"
+    table = fixed_splits(splits, labels.index, CV_FOLDS)
+    if not table.label.eq(table.sample_id.map(labels)).all():
+        raise ValueError("Simulation split labels disagree with the artificial labels")
+
+    # Reuse the tree-only initialization from the original paired experiment.
+    # No trained checkpoint or preprocessed sample matrix is shipped.
+    prepared = run / "prepared"
+    prepared.mkdir()
+    np.save(prepared / "X_all_aligned.npy", matrix)
+    pd.DataFrame({"sample_id": labels.index}).to_csv(prepared / "sample_ids.csv", index=False)
+    shutil.copyfile(folder / "labels.csv", prepared / "ibd_label.csv")
+    for name in SIMULATION_GRAPH_FILES:
+        shutil.copyfile(graph / name, prepared / name)
+
+    train([
+        "--data_dir", str(prepared), "--split_file", str(splits),
+        "--output_dir", str(run / "model"), "--cv5",
+        "--cv_folds", "1" if smoke else ",".join(map(str, CV_FOLDS)),
+        "--epochs", "1" if smoke else "100", "--patience", "15", "--batch_size", "32",
+        "--seed", "1234", "--lr", "0.0002", "--weight_decay", "0.0001", "--lr_scheduler", "constant",
+        "--abundance_transform", "none", "--fusion", "gate", "--gate_init", "legacy",
+        "--abundance_hidden", "256", "--phylo_hidden", "128", "--gcn_hidden_dim", "128",
+        "--cluster_input_layernorm", "--phylo_cluster_token_mode", "four_channel",
+        "--phylo_four_channel_weight_transform", "log1p", "--phylo_aux_loss_weight", "0",
+        "--scale_fusion", "attention", "--scale_attention_activation", "softmax",
+        "--scale_attn_temperature", "1", "--attn_temperature", "0.5",
+        "--scale_residual_lambda", "1", "--dropout", "0.2", "--gcn_dropout", "0.1",
+        "--phylo_reg_weight", "0", "--abundance_branch_dropout_prob", "0",
+        "--phylo_branch_dropout_prob", "0", "--early_stopping_metric", "roc_auc",
+        "--use_scales", ",".join(map(str, SCALES)), "--device", device,
+    ])
+
+
 def multiclass(data, run, device, smoke):
     from .phylo_scale_multiclass.__main__ import main as train
 
@@ -146,7 +221,7 @@ def lodo(dataset, data, run, device, smoke):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("dataset", choices=(*BINARY, "five_class_16s", *LODO))
+    parser.add_argument("dataset", choices=(*BINARY, "five_class_16s", *LODO, *SIMULATION))
     parser.add_argument("--run-dir", type=Path, required=True, help="New directory for generated assets and results")
     parser.add_argument("--smoke", action="store_true", help="Validate the inputs and train fold 1 for one epoch")
     args = parser.parse_args(argv)
@@ -155,6 +230,9 @@ def main(argv=None):
     run.mkdir(parents=True, exist_ok=False)
     if args.dataset in BINARY:
         binary(args.dataset, ROOT / "data" / args.dataset, run, device, args.smoke)
+    elif args.dataset in SIMULATION:
+        simulation(SIMULATION[args.dataset], ROOT / "data" / "gastritis_16s_simulation",
+                   run, device, args.smoke)
     elif args.dataset in LODO:
         protocol, directory = LODO[args.dataset]
         lodo(protocol, ROOT / "data" / directory, run, device, args.smoke)

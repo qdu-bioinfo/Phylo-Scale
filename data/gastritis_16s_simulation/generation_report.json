@@ -1,0 +1,133 @@
+{
+  "parameters": {
+    "dataset": "Gastritis_16S",
+    "samples": 783,
+    "otus": 1733,
+    "data_generations": 1,
+    "data_seed": 20261201,
+    "target_total_range": [
+      0.08,
+      0.12
+    ],
+    "logit_effect": 1.0,
+    "ratio_noise_sd": 1.0,
+    "background_lambda": {
+      "low": 0.5,
+      "high": 1.5
+    },
+    "target_selection": {
+      "min_otus": 16,
+      "max_otus": 80,
+      "min_child_otus": 4,
+      "min_child_prevalence": 0.5,
+      "mean_abundance_range": [
+        0.06,
+        0.15
+      ],
+      "min_prevalence": 0.8
+    },
+    "original_ibd_target_selection": {
+      "min_otus": 16,
+      "max_otus": 32,
+      "min_child_otus": 4,
+      "mean_abundance_range": [
+        0.06,
+        0.15
+      ],
+      "min_prevalence": 0.9
+    },
+    "selection_adaptation": "The original IBD criteria admit no branch in this source. Relax maximum size to 80 and prevalence to 80%, and require each child in at least 50% of source records to limit empty-child imputation, before model training.",
+    "label_assignment": "Random near-equal assignment within each original diagnosis group.",
+    "noise_model": "Independent OTU-level multiplicative lognormal noise; paired standard-normal draws."
+  },
+  "selected_preorder_node": 1559,
+  "target_sizes": [
+    32,
+    17
+  ],
+  "background_otus": 1684,
+  "fallback_samples": {
+    "A": 359,
+    "B": 304,
+    "background": 0
+  },
+  "labels_by_original_group": [
+    [
+      211,
+      211
+    ],
+    [
+      180,
+      181
+    ]
+  ],
+  "artificial_class_counts": {
+    "0": 391,
+    "1": 392
+  },
+  "source_target_mean_total": 0.14343144084523396,
+  "source_target_prevalence": 0.8122605363984674,
+  "source_child_prevalence": [
+    0.541507024265645,
+    0.611749680715198
+  ],
+  "signal_auc": {
+    "A_fraction": 0.9250352314838979,
+    "target_total": 0.50759434208466
+  },
+  "background_reports": {
+    "low": {
+      "lambda": 0.5,
+      "mean_background_L1_change": 0.28881798910263545,
+      "p95_max_otu_abundance": 0.8551716890953885,
+      "max_otu_abundance": 0.9187869283253837
+    },
+    "high": {
+      "lambda": 1.5,
+      "mean_background_L1_change": 0.7793126473004153,
+      "p95_max_otu_abundance": 0.8642818420177676,
+      "max_otu_abundance": 0.9187869283253837
+    }
+  },
+  "split_counts": [
+    {
+      "fold": 1,
+      "test": 157,
+      "train": 563,
+      "val": 63
+    },
+    {
+      "fold": 2,
+      "test": 157,
+      "train": 563,
+      "val": 63
+    },
+    {
+      "fold": 3,
+      "test": 157,
+      "train": 563,
+      "val": 63
+    },
+    {
+      "fold": 4,
+      "test": 156,
+      "train": 564,
+      "val": 63
+    },
+    {
+      "fold": 5,
+      "test": 156,
+      "train": 564,
+      "val": 63
+    }
+  ],
+  "source_reconstruction_checked_all_five_folds": true,
+  "model_training_started": false,
+  "caveats": [
+    "Pooled five-project source; no cohort correction is performed.",
+    "Records are not verified as independent donors.",
+    "The fixed real background library is reused, not generated as new biological samples.",
+    "Target-size/prevalence thresholds differ from the IBD pilot; this is not an otherwise identical background swap.",
+    "8%-12% target mass and independent OTU-level noise are imposed simulation settings."
+  ]
+}

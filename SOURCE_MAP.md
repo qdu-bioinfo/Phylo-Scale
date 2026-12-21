@@ -1,8 +1,8 @@
-# Dataset and Experiment Sources
+# Dataset Sources
 
 The [repository guide](README.md) contains the run commands. The
-[`.gitignore`](.gitignore) explicitly permits 96 input files and excludes
-generated assets and training outputs.
+[`.gitignore`](.gitignore) explicitly permits 110 input and simulation metadata
+files and excludes other generated assets and training outputs.
 
 ## Dataset sources
 
@@ -11,6 +11,7 @@ generated assets and training outputs.
 | `ibd_16s/` | 2,010 / 416 | [Phylo-Spec IBD](https://github.com/qdu-bioinfo/Phylo-Spec#supplementary), binary CV |
 | [`crc_16s/`](#crc-16s) | 412 / 1,495 | PhyloGCNE, binary CV and six-cohort LODO |
 | `gastritis_16s/` | 783 / 1,733 | PhyloGCNE, gastritis versus gastric cancer |
+| [`gastritis_16s_simulation/`](#paired-gastritis-16s-simulation) | 783 / 1,733 per condition | Paired low/high background perturbation simulation (Figure 2) |
 | `dietary_fiber_16s/` | 2,270 / 930 | PhyloGCNE, dietary fiber intervention |
 | `t2d_wgs/` | 109 / 420 | PhyloGCNE, binary CV |
 | `crc_wgs/` | 141 / 354 | PhyloGCNE, scale and weighting analyses |
@@ -21,6 +22,26 @@ The [PhyloGCNE data](https://github.com/xu-research-lab/PhyloGCNE/tree/main/data
 use archived commit `acbcb7525692d7ebf74b515d18f7e4d8dca7096f`.
 The five CSV-based binary datasets provide `abundance.csv`, `labels.csv`,
 `phylogeny.nwk`, and `folds/fold_1.csv` through `fold_5.csv`.
+
+### Paired Gastritis 16S simulation
+
+The `gastritis_16s_simulation/low/` and `high/` directories contain the original
+simulated abundance tables, artificial binary labels, and reference tree used
+in Figure 2. Each abundance CSV uses `Sample_ID`, 1,733 species columns, and a
+trailing `Group` column containing the artificial class label. Exclude `Group`
+from model inputs. The labels CSV uses `Sample_ID,Group,label`.
+
+Both conditions use the same sample IDs, labels, tree, and
+`cv5_split_long.csv` (`sample_id,fold,split,label`). The target-branch members
+are listed in `target_clades.csv`; the simulation parameters and generation
+checks are in `generation_report.json`. Only the background perturbation
+intensity differs between the paired datasets.
+
+The shared `graph/` directory contains the original species order, tree graph,
+HAC partitions and initial DeepWalk embeddings. The simulation commands
+reconstruct the aligned abundance matrices from the CSV files and reuse these
+tree-only assets, the fixed splits and the original training configuration.
+No supervised checkpoints or prepared sample matrices are bundled.
 
 ### CRC 16S
 
@@ -37,7 +58,7 @@ Use `data/ibd_14cohort/aligned_counts/` with `X_all_aligned.npy` (counts),
 `otu_names.txt`, `tree_graph_nodes.csv`, `otu_graph_edges.npz`,
 `deepwalk_initial_graph_node_embedding.npy`, and `hac_multiscale_clusters.npz`.
 The matching tree is `data/ibd_14cohort/14-1853-mydata-fsttree.nwk`.
-Preparation applies TSS and reuses the archived graph assets.
+Preparation applies TSS and reuses the bundled graph assets.
 
 ### Five-class 16S
 
@@ -49,28 +70,8 @@ It uses the original test IDs and the stratified 10% internal validation splits
 
 ### Fixed paper splits
 
-The six binary cross-validation tasks and the five-class task use
+The six public binary cross-validation tasks and the five-class task use
 `paper_cv5_splits.csv` in each dataset directory. The two LODO tasks
-use `paper_lodo_splits.csv`. These are copies of the original sample
-assignments. The paper commands do not need the archived workspace.
-
-### Archived LODO inputs
-
-For access to the original initialization outside the release, use
-`experiments/ibd_14cohort_lodo/prepared_data/` or
-`experiments/crc_phylogcne_lodo/prepared_data/` from the comparison
-workspace. These contain the relative-abundance matrix, sample IDs, graph
-assets, and the respective LODO split CSV. CRC DeepWalk values may differ
-when rebuilt, so use the archived CRC inputs for the original initialization.
-
-## Archived experiments
-
-Paths are relative to `TAMPG_comparison_workspace/`. These workflows
-are not needed for ordinary training from the release.
-
-| Paper experiment | Archive |
-| --- | --- |
-| Paired Gastritis 16S simulation | `experiments/gastritis16s_local_composition_simulation/` |
-| CRC WGS scale and weight analyses | `experiments/crc_wgs_resolution_ablation/` and `experiments/wgs_binary_cv5/` |
-| Public classification benchmarks | `experiments/ibd_phylospec_cv5/`, `experiments/unified_ibd_crc_cv5/`, `experiments/additional_16s_cv5/`, `experiments/wgs_loss_cv5/` (T2D), `experiments/multiclass_16s_cv5/` |
-| Cross-cohort comparisons | `experiments/ibd_14cohort_lodo/`, `experiments/crc_phylogcne_lodo/`, and `comparisons/ibd_crc_lodo_figure7_20261121_v1/` |
+use `paper_lodo_splits.csv`; the paired simulation uses `cv5_split_long.csv`.
+These files preserve the original sample assignments. All paper commands
+use the inputs included in this repository.

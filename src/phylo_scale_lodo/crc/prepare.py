@@ -585,7 +585,7 @@ def train_gcn_autoencoder(
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
-        description="Prepare PhyloGCNE CRC 16S LODO data for TAMPG."
+        description="Prepare PhyloGCNE CRC 16S LODO data for Phylo-Scale."
     )
     parser.add_argument("--biom_file", required=True, type=Path)
     parser.add_argument("--metadata_file", required=True, type=Path)

@@ -12,7 +12,7 @@ from torch.utils.data import DataLoader
 from .dataset import GraphMultiScaleDataset, load_graph_multiscale_assets
 from .io_utils import write_json
 from .metrics import CLASS_NAMES, confusion, multiclass_metrics
-from .model import GraphMultiScaleDeepPhylo, predict_proba
+from .model import GraphMultiScalePhyloScale, predict_proba
 
 
 def probability_rows(batch, logits):
@@ -31,7 +31,7 @@ def build_model(cfg, data_dir, device):
     expected = [f'cluster_{k}' for k in report['used_scales']]
     if list(clusters) != expected:
         raise ValueError(f'Scale mismatch: {list(clusters)} != {expected}')
-    return GraphMultiScaleDeepPhylo(num_otu=len(indices), initial_node_embedding=emb,
+    return GraphMultiScalePhyloScale(num_otu=len(indices), initial_node_embedding=emb,
         edge_index=edges, edge_weight=weights, otu_node_indices=indices,
         cluster_tensors=clusters, **cfg['model']).to(device)
 

@@ -569,7 +569,7 @@ def train_gcn_autoencoder(
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
-        description="Prepare PhyloSpec IBD data for the TAMPG scale-attention model."
+        description="Prepare PhyloSpec IBD data for the Phylo-Scale scale-attention model."
     )
     parser.add_argument("--abundance_csv", default="../raw_data/16S_IBD.csv")
     parser.add_argument("--tree_file", default="../raw_data/16S_IBD.nwk")

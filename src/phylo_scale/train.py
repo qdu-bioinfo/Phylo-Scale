@@ -11,7 +11,7 @@ from torch.utils.data import DataLoader
 
 from .dataset import GraphMultiScaleIBDDataset, load_graph_multiscale_assets
 from .metrics import binary_metrics
-from .model import GraphMultiScaleDeepPhylo, normalize_scale_names
+from .model import GraphMultiScalePhyloScale, normalize_scale_names
 
 THIS_DIR = Path(__file__).resolve().parent
 
@@ -119,7 +119,7 @@ def run_epoch(
 
 # 定义命令行参数。
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description="Train TAMPG on PhyloSpec IBD.")
+    parser = argparse.ArgumentParser(description="Train Phylo-Scale on PhyloSpec IBD.")
     parser.add_argument(
         "--data_dir",
         default=str(THIS_DIR.parent / "prepared_data"),
@@ -880,7 +880,7 @@ def save_four_channel_cluster_summary(model, loader, device, output_dir):
 
 def build_model(args, assets, device):
     embedding, edges, weights, leaf_indices, clusters = assets
-    return GraphMultiScaleDeepPhylo(
+    return GraphMultiScalePhyloScale(
         num_otu=len(leaf_indices),
         initial_node_embedding=embedding,
         edge_index=edges,

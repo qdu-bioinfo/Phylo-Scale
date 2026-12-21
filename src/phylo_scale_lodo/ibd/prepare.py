@@ -38,7 +38,7 @@ def load_aligned_counts(source):
     nodes = pd.read_csv(source / "tree_graph_nodes.csv", dtype={"node_name": str})
     used = nodes["used_by_model"].astype(str).str.lower().isin(("true", "1", "yes"))
     if len(set(otu_names)) != counts.shape[1] or otu_names != nodes.loc[used, "node_name"].tolist():
-        raise ValueError("OTU columns do not match the tree-node order consumed by TAMPG")
+        raise ValueError("OTU columns do not match the tree-node order consumed by Phylo-Scale")
     init = np.load(source / "deepwalk_initial_graph_node_embedding.npy", allow_pickle=False)
     with np.load(source / "otu_graph_edges.npz", allow_pickle=False) as graph:
         edges, weights = graph["edge_index"], graph["edge_weight"]

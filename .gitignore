@@ -142,3 +142,19 @@ checkpoints/
 !/data/crc_16s/upstream/data/test_4.biom
 !/data/crc_16s/upstream/data/train_5.biom
 !/data/crc_16s/upstream/data/test_5.biom
+
+# Paired Gastritis 16S local-composition simulation (paper Figure 2).
+!/data/gastritis_16s_simulation/low/abundance.csv
+!/data/gastritis_16s_simulation/low/labels.csv
+!/data/gastritis_16s_simulation/low/phylogeny.nwk
+!/data/gastritis_16s_simulation/high/abundance.csv
+!/data/gastritis_16s_simulation/high/labels.csv
+!/data/gastritis_16s_simulation/high/phylogeny.nwk
+!/data/gastritis_16s_simulation/cv5_split_long.csv
+!/data/gastritis_16s_simulation/target_clades.csv
+!/data/gastritis_16s_simulation/generation_report.json
+!/data/gastritis_16s_simulation/graph/otu_names.txt
+!/data/gastritis_16s_simulation/graph/tree_graph_nodes.csv
+!/data/gastritis_16s_simulation/graph/otu_graph_edges.npz
+!/data/gastritis_16s_simulation/graph/hac_multiscale_clusters.npz
+!/data/gastritis_16s_simulation/graph/deepwalk_initial_graph_node_embedding.npy

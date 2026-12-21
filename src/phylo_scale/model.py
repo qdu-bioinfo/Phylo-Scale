@@ -628,7 +628,7 @@ class MultiScalePhyloAggregation(nn.Module):
         return phylo_repr
 
 
-class GraphMultiScaleDeepPhylo(nn.Module):
+class GraphMultiScalePhyloScale(nn.Module):
     def __init__(
         self,
         num_otu,
