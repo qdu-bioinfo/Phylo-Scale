@@ -1,7 +1,7 @@
 # Phylo-Scale
 
 Phylo-Scale uses task-adaptive multi-scale phylogenetic group learning for
-microbiome status classification. It supports binary and five-class classification
+microbiome status classification. It supports binary and five-class classification 
 and leave-one-cohort-out (LODO) evaluation.
 
 **Layout:** [`src/`](src/) for code, [`data/`](data/) for experiment inputs,
